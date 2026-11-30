@@ -5,8 +5,6 @@ import Details from "./pages/Details";
 import Layout from "./layout/Layout";
 import AddProduct from "./pages/AddProduct";
 
-
-
 export default function App() {
   return (
     <Layout>

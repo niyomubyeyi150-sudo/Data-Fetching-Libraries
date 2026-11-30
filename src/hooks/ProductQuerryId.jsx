@@ -1,39 +1,35 @@
 import { useQuery } from "@tanstack/react-query";
-import { fetchProduct } from "../api/products";
 import LoadingPage from "../pages/LoadingPage";
+import { fetchProduct } from "../api/product";
 import ErrorPage from "../pages/ErrorPage";
+import { RefreshCcw } from "lucide-react";
 import PageDetails from "../components/PageDetails";
 
 export default function ProductQuerryId({ id }) {
   const {
-    data: product,
+    data: Product,
     isPending,
     isError,
-    error,
     refetch,
     isFetching,
   } = useQuery({
     queryKey: ["product", id],
     queryFn: ({ signal }) => fetchProduct(id, { signal }),
-    enabled: Boolean(id),
   });
 
-  if (isPending) {
+  if (isPending)
     return (
-      <LoadingPage title="Loading Product">
-        Please wait while we fetch this product.
+      <LoadingPage layout="details" title="Loading Products">
+        Please wait while we are Loading the products.
       </LoadingPage>
     );
-  }
 
-  if (isError) {
-    return <ErrorPage error={error} refetch={refetch} />;
-  }
+  if (isError) return <ErrorPage error={isError} refetch={refetch} />;
 
   return (
     <>
-      {isFetching && <p>Refreshing product...</p>}
-      <PageDetails product={product} />
+      {isFetching && <RefreshCcw />}
+      <PageDetails product={Product} />
     </>
   );
 }

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { fetchCategories } from "../api/products";
+import { fetchCategories } from "../api/product";
 import axios from "axios";
 
 export function useFetchCategories() {

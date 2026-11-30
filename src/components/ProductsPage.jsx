@@ -1,71 +1,50 @@
 import { Link } from "react-router-dom";
 
 export default function ProductsPage({ products }) {
-  const productList = products?.products || [];
-
-  if (productList.length === 0) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <p className="text-gray-500">No products available.</p>
-      </div>
-    );
-  }
+  const data = products || [];
+  console.log(data);
 
   return (
-    <main className="min-h-screen p-4">
-      <section className="mx-auto w-full max-w-7xl">
-        <h1 className="mb-6 text-3xl font-bold">Our Products</h1>
-
-        <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-          {productList.map((product) => {
-            const discountedPrice = (
-              product.price *
-              (1 - product.discountPercentage / 100)
-            ).toFixed(2);
-
-            return (
+    <>
+      <div className="p-4 min-h-screen flex flex-col items-center justify-center">
+        <section className="w-full max-w-7xl justify-center items-center">
+          <ul className="grid grid-col-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-col-4 gap-4 mt-4 h-full w-full">
+            {data.products.map((product) => (
               <li
+                className="bg-gray-100 p-4 rounded-md shadow-md"
                 key={product.id}
-                className="rounded-md bg-gray-100 p-4 shadow-md"
               >
                 <img
-                  src={product.thumbnail || product.images?.[0]}
+                  src={product.Thumbnail || product.images?.[0]}
                   alt={product.title}
-                  className="mb-3 h-48 w-full rounded-md object-contain"
+                  className="w-full h-48 object-cover rounded-md mb-2"
                 />
-
                 <Link
                   to={`/products/${product.id}`}
-                  className="text-lg font-bold hover:text-violet-600"
+                  className="text-lg font-bold hover:text-green-500"
                 >
                   {product.title}
                 </Link>
-
-                <p className="mt-2 line-clamp-3 text-sm text-gray-600">
-                  {product.description}
-                </p>
-
-                <p className="mt-2 text-sm text-gray-500">{product.category}</p>
-
-                <div className="mt-3 flex items-center justify-between">
-                  <div>
-                    <p className="text-sm text-gray-500 line-through">
+                <h3 className="text-sm line-clamp-3">{product.description}</h3>
+                <p className="">{product.category}</p>
+                <div className="flex items-center justify-between mt-2">
+                  <p>
+                    <span className="text-gray-500 line-through">
                       ${product.price}
-                    </p>
-                    <p className="font-bold text-violet-600">
-                      ${discountedPrice}
-                    </p>
-                  </div>
-
-                  <span className="text-sm text-gray-500">
-                    ★ {product.rating}
+                    </span>
+                    <span className="text-green-500 font-bold ml-2">
+                      ${product.discountPercentage}
+                    </span>
+                  </p>
+                  <span className="text-gray-500">
+                    Rating: {product.rating}
                   </span>
                 </div>
               </li>
-            );
-          })}
-        </ul>
-      </section>
-    </main>
+            ))}
+          </ul>
+        </section>
+      </div>
+    </>
   );
 }

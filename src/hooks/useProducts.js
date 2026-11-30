@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
-import { fetchProducts } from "../api/products";
+import { fetchProducts } from "../api/product";
 import axios from "axios";
 
-export function useProducts({ limit = 12, skip = 0 } = {}) {
+export function useProducts({ limit, skip }) {
   const [state, setState] = useState({
     status: "loading",
     data: null,

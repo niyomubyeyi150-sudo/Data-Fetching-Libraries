@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { fetchProducts } from "../api/products";
+import { fetchProducts } from "../api/product";
 import LoadingPage from "../pages/LoadingPage";
 import ProductsPage from "../components/ProductsPage";
 import { RefreshCcw } from "lucide-react";
