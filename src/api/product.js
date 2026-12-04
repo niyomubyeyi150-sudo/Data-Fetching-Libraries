@@ -1,3 +1,4 @@
+
 import { api } from "./client";
 
 export async function fetchProducts({ limit = 12, skip = 0, signal } = {}) {
@@ -5,7 +6,8 @@ export async function fetchProducts({ limit = 12, skip = 0, signal } = {}) {
     params: { limit, skip },
     signal,
   });
-  return data; // { products, total, skip, limit }
+
+  return data;
 }
 
 export async function fetchProduct(id, { signal } = {}) {
@@ -20,5 +22,15 @@ export async function fetchCategories({ signal } = {}) {
 
 export async function createProduct(product) {
   const { data } = await api.post("/products/add", product);
+  return data;
+}
+
+// Fetch products belonging to one selected category.
+export async function fetchProductsByCategory(category, { signal } = {}) {
+  const { data } = await api.get(
+    `/products/category/${encodeURIComponent(category)}`,
+    { signal },
+  );
+
   return data;
 }

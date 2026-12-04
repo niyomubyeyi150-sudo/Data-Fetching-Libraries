@@ -58,7 +58,9 @@ function Field({ label, name, required, hint, children }) {
         {label}
         {required && <span className="ml-1 text-terracotta">*</span>}
       </label>
+
       {children}
+
       {hint && <p className="text-xs text-muted">{hint}</p>}
     </div>
   );
@@ -71,24 +73,71 @@ export default function Form() {
   const queryClient = useQueryClient();
   const [values, setValues] = useState(initialValues);
 
+  // React Query mutation for adding a product.
   const mutation = useMutation({
     mutationFn: createProduct,
+
     onSuccess: (createdProduct) => {
-      // Keep the newly created product available in the details cache.
+      // 1. Add the created product to its individual details cache.
       queryClient.setQueryData(
         ["products", "detail", String(createdProduct.id)],
-        createdProduct,
+        createdProduct
       );
 
-      // Refresh product-list queries when the list is migrated to useQuery.
-      queryClient.invalidateQueries({ queryKey: ["products"] });
+      // 2. Find cached product lists and matching category lists.
+      const cachedQueries = queryClient.getQueryCache().findAll({
+        predicate: (query) => {
+          const key = query.queryKey;
+
+          const isProductList =
+            key[0] === "products" &&
+            key.length === 2 &&
+            typeof key[1] === "object" &&
+            key[1] !== null &&
+            "limit" in key[1];
+
+          const isCategoryList =
+            key[0] === "products" &&
+            key[1] === "category" &&
+            key[2] === createdProduct.category;
+
+          return isProductList || isCategoryList;
+        },
+      });
+
+      // 3. Update each matching cache using setQueryData.
+      cachedQueries.forEach(({ queryKey }) => {
+        queryClient.setQueryData(queryKey, (oldData) => {
+          if (!oldData?.products) return oldData;
+
+          // Avoid adding the same product twice.
+          const alreadyExists = oldData.products.some(
+            (product) => product.id === createdProduct.id
+          );
+
+          if (alreadyExists) return oldData;
+
+          return {
+            ...oldData,
+            products: [createdProduct, ...oldData.products],
+            total: (oldData.total || oldData.products.length) + 1,
+          };
+        });
+      });
     },
   });
 
   function handleChange(event) {
     const { name, value } = event.target;
-    setValues((current) => ({ ...current, [name]: value }));
-    if (mutation.isError) mutation.reset();
+
+    setValues((current) => ({
+      ...current,
+      [name]: value,
+    }));
+
+    if (mutation.isError) {
+      mutation.reset();
+    }
   }
 
   function handleSubmit(event) {
@@ -161,6 +210,7 @@ export default function Form() {
             <span className="absolute left-4 top-1/2 -translate-y-1/2 text-sm text-muted">
               $
             </span>
+
             <input
               id="price"
               name="price"
@@ -215,6 +265,7 @@ export default function Form() {
             size={17}
             className="absolute left-4 top-1/2 -translate-y-1/2 text-muted"
           />
+
           <input
             id="thumbnail"
             name="thumbnail"
@@ -237,10 +288,12 @@ export default function Form() {
               event.currentTarget.style.display = "none";
             }}
           />
+
           <div>
             <p className="text-sm font-semibold text-espresso">
               Image preview
             </p>
+
             <p className="mt-1 text-xs text-muted">
               This is how your product image may appear.
             </p>
@@ -260,6 +313,7 @@ export default function Form() {
           className={`${inputClass} resize-y`}
           required
         />
+
         <p className="text-right text-xs text-muted">
           {values.description.length}/2000 characters
         </p>
@@ -270,9 +324,13 @@ export default function Form() {
           role="alert"
           className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
         >
-          <p className="font-semibold">Product could not be added</p>
+          <p className="font-semibold">
+            Product could not be added
+          </p>
+
           <p className="mt-1">
-            {mutation.error?.message || "Something went wrong. Please try again."}
+            {mutation.error?.message ||
+              "Something went wrong. Please try again."}
           </p>
         </div>
       )}
@@ -282,17 +340,24 @@ export default function Form() {
           role="status"
           className="flex items-start gap-3 rounded-xl border border-[#c9ddc9] bg-[#f0f7ee] p-4"
         >
-          <CheckCircle2 size={20} className="mt-0.5 shrink-0 text-[#477447]" />
+          <CheckCircle2
+            size={20}
+            className="mt-0.5 shrink-0 text-[#477447]"
+          />
+
           <div className="min-w-0 flex-1">
             <p className="text-sm font-semibold text-[#365e36]">
               Product added successfully
             </p>
+
             <p className="mt-1 text-sm text-[#557655]">
               "{mutation.data.title}" was accepted by the product API.
             </p>
+
             <p className="mt-1 text-xs text-[#6b826b]">
-              DummyJSON simulates product creation; it does not permanently save
-              products on its server.
+              DummyJSON simulates product creation; it does not permanently
+              save products on its server. The new product has been added
+              to your current React Query cache.
             </p>
           </div>
         </div>
